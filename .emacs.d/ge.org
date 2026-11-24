@@ -711,21 +711,27 @@ Pick up what's there:
 
   #+begin_src emacs-lisp :results none
 
-     (global-set-key "\C-ca" 'org-agenda)
+        (global-set-key "\C-ca" 'org-agenda)
 
-     (setq org-habit-show-all-today t)
-     (setq org-agenda-habit-graph-column 50) ;; Set the width of the progress bar
-     (add-to-list 'org-modules 'org-habit)
+        (setq org-habit-show-all-today t)
+        (setq org-agenda-habit-graph-column 50) ;; Set the width of the progress bar
+        (add-to-list 'org-modules 'org-habit)
 
-     ;; View of current week with only DONE items
-     ;; https://emacs.stackexchange.com/questions/8150/show-done-items-in-current-calendar-week
+        ;; View of current week with only DONE items
+        ;; https://emacs.stackexchange.com/questions/8150/show-done-items-in-current-calendar-week
 
-     (add-to-list 'org-agenda-custom-commands
-                '("d" "Today's Focus" agenda ""
-                  ((org-agenda-files '("~/Org/secret/agenda-files/diary-secret.org" "~/Org/private/agenda-files/diary-private.org"))))
-                t)   ; t = append to end
+    (defun my-agenda-files ()
+      "Return agenda files; include diary-secret.org only if it exists."
+      (let ((files '("~/Org/private/agenda-files/diary-private.org"))
+    	(secret "~/Org/secret/agenda-files/diary-secret.org"))
+        (when (file-exists-p secret)
+          (push secret files))
+        files))
 
-
+    (add-to-list 'org-agenda-custom-commands
+    	     '("d" "Today's Focus" agenda ""
+                   ((org-agenda-files (my-agenda-files))))
+    	     t); t = append to end
 #+end_src
 
 ** Define custom task states
