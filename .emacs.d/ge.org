@@ -464,8 +464,12 @@ From JTR: https://taonaw.com/2026/08/09/emacs-config-gems-part.html
 
 We might want to move Emacs’ backup files and temp files (those are the ones with ~ and #)2 to a different dedicated folder (emacs-bks) instead of the main Emacs folder. Since Emacs won’t just create the directory for us, let’s ask it to do so3. It won’t throw an error if we already have it.
 
+
+
 #+begin_src elisp :results none
-  (make-directory "~/.emacs.d/backups" t)
+  (let ((dir (file-truename "~/.emacs.d/backups"))) ; might be symlink
+  (unless (file-directory-p dir)
+    (make-directory dir t)))
   (setq backup-directory-alist
         `((".*" . "~/.emacs.d/backups")))
   (setq auto-save-file-name-transforms
