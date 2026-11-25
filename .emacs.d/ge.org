@@ -1109,42 +1109,60 @@ For now I'm pinning 4.5 from github since there were apparent incompatibilities 
 *** Genreal gptel setup
 
   #+begin_src emacs-lisp
-  (use-package gptel
-    :ensure t
-    :config
+    (use-package gptel
+      :ensure t
+      :config
       (require 'gptel-org)
-    ;; (setq debug-on-error t)
-    (setq gptel-expert-commands t) 
-    (setq gptel-org-branching-context t)
+      ;; (setq debug-on-error t)
+      (setq gptel-expert-commands t) 
+      (setq gptel-org-branching-context t)
 
-    ;; Whole buffer from start up to point
-    (setq gptel-org-branching-context nil)
-    ;; Or: only the current outline branch, including ancestors' bodies
-    ;; (setq gptel-org-branching-context t)
-    
-    ;; (setf (alist-get 'org-mode gptel-prompt-prefix-alist) "@user\n")
-    ;; (setf (alist-get 'org-mode gptel-response-prefix-alist) "@assistant\n")
-    (progn
-         (global-set-key "\C-xg" 'gptel-send)))	
+      ;; Whole buffer from start up to point
+      (setq gptel-org-branching-context nil)
+      ;; Or: only the current outline branch, including ancestors' bodies
+      )
+  #+end_src
+
+*** AI model selection, routers, etc.
+  #+begin_src emacs-lisp
+    (setq gptel-model 'deepseek/deepseek-v4.1-flash-1017
+        gptel-backend
+        (gptel-make-openai "OpenRouter"
+          :host "openrouter.ai"
+          :endpoint "/api/v1/chat/completions"
+          :stream t
+          :key (lambda () (gptel-api-key-from-auth-source "openrouter.ai"))
+          :models '(deepseek/deepseek-v4-flash-0731
+    		google/gemini-3.6-flash
+                    openai/gpt-5.6-luna
+      		deepseek/deepseek-v4.1-flash-1017
+    		deepseek/deepseek-v4-flash-0731)))
+
+  #+end_src
+
+*** select gptel-org-branching-context at query submission
+
+I'm keeping a number of *-questions.org files with mostly independent questions.  This lets me just submit the stuff relevant to a single question.
+
+#+begin_src elisp
+(defun my/gptel-send-no-context ()
+  (interactive)
+  (require 'gptel-org)
+  (let ((gptel-org-branching-context nil))
+    (gptel-send)))
+
+(defun my/gptel-send-with-context ()
+  (interactive)
+  (require 'gptel-org)
+  (let ((gptel-org-branching-context t))
+    (gptel-send)))
 
 
-      (setq gptel-model 'deepseek/deepseek-v4.1-flash-1017
-      gptel-backend
-      (gptel-make-openai "OpenRouter"
-        :host "openrouter.ai"
-        :endpoint "/api/v1/chat/completions"
-        :stream t
-        :key (lambda () (gptel-api-key-from-auth-source "openrouter.ai"))
-        :models '(deepseek/deepseek-v4-flash-0731
-  		google/gemini-3.6-flash
-                  openai/gpt-5.6-luna
-    		deepseek/deepseek-v4.1-flash-1017
-  		deepseek/deepseek-v4-flash-0731)))
-
-  (setq gptel-show-reasoning nil)
+  (global-set-key "\C-xg" #'my/gptel-send-no-context)
+  (global-set-key "\C-xG" #'my/gptel-send-with-context)
 #+end_src
-
-Insert model called before response.
+  
+*** Modifying gptel responses, ignore reasoning
 
 #+begin_src elisp
     (defun my-gptel-insert-model (beg end)
