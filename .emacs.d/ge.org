@@ -2,7 +2,7 @@
 #+Updated:-<2026-01-16 07:12:58 Friday>
 #+file tags:   :emacs:
 #+identifier: 20250220T112622
-#+PROPERTY: header-args:elisp :lexical t :results silent :exports code
+#+PROPERTY: header-args:elisp :lexical t :results none :exports code
 #+last_saved: 2026-10-05 16:23
 
 
@@ -92,7 +92,7 @@ village.
 
 ** Lexical binding, it's all the rage now. 
 
-#+begin_src elisp :results none
+#+begin_src elisp
   ;;; -*- lexical-binding: t; -*-
 #+end_src
 
@@ -104,13 +104,13 @@ them in explicitly now
 
 
 
-#+begin_src elisp :results none
+#+begin_src elisp
     (require 'org-agenda)
     (require 'org-capture)
 #+end_src
 
 ** Don't complain about symlinks
-#+begin_src elisp :results none
+#+begin_src elisp
 (setq vc-follow-symlinks t)
 #+end_src
 ** Org Babel Languages
@@ -209,7 +209,7 @@ from
 
    ~/elisp-{public,private,secret}
 
-    #+BEGIN_SRC emacs-lisp :exports code
+    #+BEGIN_SRC emacs-lisp
 
       ;; -*- lexical-binding: t; -*-
       ; Load up all .org files in ~/elisp*
@@ -242,7 +242,7 @@ from
 * General Emacs Configs
 ** Editing
 **** Structure Templates
-#+begin_src elisp :results none
+#+begin_src elisp
 
 ; With props to Xah Lee (again)...
 ; http://xahlee.info/emacs/emacs/emacs_set_keys_for_major_mode.html
@@ -325,7 +325,7 @@ Not anymore! With this little guy, when we kill the line (step 2 above), Emacs �
 **** Allow multiple terminals
 Because ssh is a thing...
 
-#+begin_src emacs-lisp :results none
+#+begin_src emacs-lisp
   (setq multiple-terminals-merge-keyboards t)
 #+end_src
 
@@ -333,7 +333,7 @@ Because ssh is a thing...
 
 Some of these may date to TECO based TOPS20 emacs, Multics emacs, FINE (Tops 10), mg or similar museum pieces. As a note, you can get a Free TOPS20 account and run the original (TECO based) Emacs at http://twenex.org/~eludom.   I find I can still edit files in it, but it is mostly unrecognizable to the modern GNU Emacs user....
 
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   (global-set-key "\C-Xd" 'insert-date)
   (global-set-key "\C-\\" 'compile) ; normally toggle input method, I mean, I *might* want in input Sumarian script...
   ;; (global-set-key "\C-]" 'call-last-kbd-macro)
@@ -358,7 +358,7 @@ Some of these may date to TECO based TOPS20 emacs, Multics emacs, FINE (Tops 10)
 Aliases, mostly borrowed from Xah Lee
 
 
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   (setq use-short-answers t); for yes-or-no-p
   (defalias 'list-buffers 'ibuffer) ; always use ibuffer
   ;; make frequently used commands short
@@ -457,7 +457,7 @@ Winner mode (included in Emacs) is sort of “undo” for changes in windows’ 
 
 From JTR: https://taonaw.com/2026/08/09/emacs-config-gems-part.html
 
-#+begin_src elisp :results none
+#+begin_src elisp
 (setq delete-by-moving-to-trash t)
 (setq dired-recursive-deletes 'always)
 #+end_src
@@ -466,7 +466,7 @@ We might want to move Emacs’ backup files and temp files (those are the ones w
 
 
 
-#+begin_src elisp :results none
+#+begin_src elisp
   (let ((dir (file-truename "~/.emacs.d/backups"))) ; might be symlink
   (unless (file-directory-p dir)
     (make-directory dir t)))
@@ -478,7 +478,7 @@ We might want to move Emacs’ backup files and temp files (those are the ones w
 
 Now, let’s turn on the option to automatically save files we are working on inside Emacs, and set how long Emacs needs to be idle before auto-save kicks in. In my case, 300 seconds (= 5 minutes) is good enough for idle time. Importantly, I want to emphasize again, idle time. It will not auto-save the file as long as you type, so if you type non-stop for an hour and suddenly lose power, this will not save you, since Emacs didn’t get the chance to be idle for 5 minutes (or even 30 seconds, which is the default). For this, we have auto-save-interval, which auto-saves every 300 characters (globally in Emacs) by default. In my case, I’m lowering it here to 100, since I write plenty of quick notes (using org-add-note, C-c C-z), and it’s common for me to keep using Emacs between those without hitting the 300 mark. Both of those are described in the manual under auto-saving.
 
-#+begin_src elisp :results none
+#+begin_src elisp
   (setq auto-save-visited-mode t)
   (setq auto-save-visited-interval 300)
   (setq auto-save-interval 100)
@@ -486,20 +486,20 @@ Now, let’s turn on the option to automatically save files we are working on in
 
 Auto-revert checks the buffer we’re visiting against the saved file itself. If the buffer has no changes, but the saved file does have changes, it loads those changes into the buffer silently. However, if the buffer has changes (meaning, we’re writing something into the file and we haven’t saved yet), it won’t do a thing and won’t say anything. Since my particular setup means that all of my org files are inside a folder synced by Syncthing, this is ideal: if I save changes to a file on my Mac, when I switch to my Linux desktop I’ll have the file and the buffer visiting it refreshed and ready to go, provided of course that Syncthing is working and the sync is complete4.
 
-#+begin_src elisp :results none
+#+begin_src elisp
   (global-auto-revert-mode t)
 #+end_src
 
 Activate recentf mode, so Emacs has a list of the recent files we worked on last time, up to 30 by my config. 10 is too little; 50 starts to feel more like “everything I opened this month,” which defeats the purpose. Useful when we don’t want to navigate to the same file each time, and we don’t want to have a bookmark. Note: since I’m using consult, recent files are integrated and show under the file header in the consult minibuffer, and can be quickly viewed with f while visiting the consult minibuffer.
 
-#+begin_src elisp :results none
+#+begin_src elisp
 (recentf-mode t)
 (setq recentf-max-saved-items 30)
 #+end_src
 
 ** Other backup behaviors
 
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   ;; save backups
 
   (setq 
@@ -560,7 +560,7 @@ And now, a true Emacs classic. I don’t think I’ve seen a config without it: 
 to exit Emacs?  Keep calm.  Think it over before taking any rash
 action.
 
-	#+BEGIN_SRC emacs-lisp :exports code
+	#+BEGIN_SRC emacs-lisp
           (defun dont-kill-emacs ()
           	    (interactive)
           	    (error (substitute-command-keys "I'm sorry, Dave.  I'm afraid I can't do that. To exit emacs: \\[save-buffers-kill-emacs].  Bound to C-X \"")))
@@ -660,14 +660,14 @@ I think I stole these from Prot?
     (setq trashed-date-format "%Y-%m-%d %H:%M:%S"))
 #+end_src
 ** Mode line and notifications
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   (display-time)
   (global-hl-line-mode)
   (global-hl-line-mode)
   (setq visible-bell t)
  #+END_SRC 
 ** random cusotmizations
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   (setq 
    default-major-mode 'org-mode
    initial-major-mode 'org-mode
@@ -680,7 +680,7 @@ I think I stole these from Prot?
 
 * Org Mode Configs
 ** General Org Mode Settings
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   (setq org-directory "~/Org")
   (setq org-return-follows-link t)
   (setq org-use-property-inheritance t)
@@ -703,13 +703,13 @@ I will have at least one set of agenda files,
 
 Pick up what's there:
 
-#+begin_src emacs-lisp :results none
+#+begin_src emacs-lisp
   (let ((dirs (file-expand-wildcards "~/Org/*/agenda-files")))
     (unless dirs (warn "No agenda dirs found under ~/Org"))
     (setq org-agenda-files dirs))
  #+end_src
 
-  #+begin_src emacs-lisp :results none
+  #+begin_src emacs-lisp
 
         (global-set-key "\C-ca" 'org-agenda)
 
@@ -919,7 +919,7 @@ Who needs a database when you have org-ql?
     http://ergoemacs.org/emacs/xah-lookup.html
 
 
-    #+begin_src emacs-lisp :exports code
+    #+begin_src emacs-lisp
     (require 'eww)
     (setq xah-lookup-browser-function 'eww) ; must come before loading xah-lookup
     (require 'xah-lookup)
@@ -939,7 +939,7 @@ Who needs a database when you have org-ql?
 
 * Writing
 ** Flyspell
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   (dolist (hook '(text-mode-hook))
     (add-hook hook (lambda () (flyspell-mode 1))))
 #+END_SRC
@@ -967,7 +967,7 @@ etc as desired.   The rest are reasonable defaults
 #+end_example
 
 
-#+begin_src elisp :results none
+#+begin_src elisp
 
   ;; (setq org-html-preamble-format
         ;; '(("en"
@@ -992,7 +992,7 @@ etc as desired.   The rest are reasonable defaults
 
 #+end_src
 ** Allow Markdown export
-    #+begin_src emacs-lisp :exports code
+    #+begin_src emacs-lisp
     (require 'ox-md)
     #+end_src
 * Communication
@@ -1031,7 +1031,7 @@ etc as desired.   The rest are reasonable defaults
 - Note taken on [2026-08-15 Sat 17:18] \\
   Uptake seems to be laging... :-(
 See https://github.com/tanrax/org-social.el
-#+BEGIN_SRC emacs-lisp :results none
+#+BEGIN_SRC emacs-lisp
   (use-package request)
   (use-package org-social
     :ensure t
@@ -1054,7 +1054,7 @@ See https://github.com/tanrax/org-social.el
       #+END_SRC
       
 ** keypress
-#+begin_src emacs-lisp :results none
+#+begin_src emacs-lisp
   (use-package keycast
     :ensure t
     ;; :init
@@ -1105,10 +1105,14 @@ For now I'm pinning 4.5 from github since there were apparent incompatibilities 
   (add-hook 'sh-mode-hook 'electric-pair-mode)
 #+end_src
 * AI
-  #+begin_src emacs-lisp :results none
+** gptel
+*** Genreal gptel setup
+
+  #+begin_src emacs-lisp
   (use-package gptel
     :ensure t
     :config
+      (require 'gptel-org)
     ;; (setq debug-on-error t)
     (setq gptel-expert-commands t) 
     (setq gptel-org-branching-context t)
@@ -1170,7 +1174,7 @@ Insert model called before response.
 * Experimental
 
 
-#+begin_src elisp :results none
+#+begin_src elisp
     ; dev package
   (use-package talk-tools
     :load-path "~/public/github/talk-tools"
@@ -1198,7 +1202,7 @@ Insert model called before response.
    You'll need a copy of the zippy quotes.  I pulled from here LONG ago..
    https://github.com/shentonfreude/dot-emacs/blob/master/yow.lines
 
-#+BEGIN_SRC emacs-lisp :exports code
+#+BEGIN_SRC emacs-lisp
   (message "init.el finished. Yow !")
   (setq yow-file "~/.emacs.d/etc/yow.lines")
   (global-set-key "\ey" 'yow)		; my ANCIENT keybinding
