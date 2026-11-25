@@ -1173,7 +1173,8 @@ I'm keeping a number of *-questions.org files with mostly independent questions.
           (insert (format "Response from: %s\n\n" gptel-model)))))
 
     ;; Don't want to see reasoning blocks
-    
+
+    (setq gptel-show-reasoning nil) ; ignore them usually
     (add-hook 'gptel-post-response-functions #'my-gptel-insert-model)
 
   (defun my-gptel-delete-reasoning-blocks (&rest _)
