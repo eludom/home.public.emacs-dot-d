@@ -724,7 +724,7 @@ Pick up what's there:
       "Return agenda files; include diary-secret.org only if it exists."
       (let ((files '("~/Org/private/agenda-files/diary-private.org"))
     	(secret "~/Org/secret/agenda-files/diary-secret.org")
-    	(schedule "~/Org/schedule.org")
+    	(schedule "~/Org/private/agenda-files/schedule.org")
     	)
         (when (file-exists-p secret)
           (push secret files))
@@ -771,7 +771,7 @@ Pick up what's there:
   ;; s - Schedule (simple)
   (add-to-list 'org-capture-templates
                '("s" "Schedule" entry
-                 (file+datetree "~/Org/schedule.org")
+                 (file+datetree "~/Org/private/agenda-files/schedule.org")
                  "* %?
           %(format-time-string \"<%Y-%m-%d %H:00-%H:00>\")
           ")
@@ -780,7 +780,7 @@ Pick up what's there:
   ;; S - Schedule (range)
   (add-to-list 'org-capture-templates
                '("S" "Schedule (range)" entry
-                 (file+datetree "~/Org/schedule.org")
+                 (file+datetree "~/Org/private/agenda-files/schedule.org")
                  "* %?
           %(format-time-string \"<%Y-%m-%d %H:00>--<%Y-%m-%d %H:00>\")
           ")
