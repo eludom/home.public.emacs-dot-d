@@ -1149,21 +1149,33 @@ For now I'm pinning 4.5 from github since there were apparent incompatibilities 
 I'm keeping a number of *-questions.org files with mostly independent questions.  This lets me just submit the stuff relevant to a single question.
 
 #+begin_src elisp
-(defun my/gptel-send-no-context ()
-  (interactive)
-  (require 'gptel-org)
-  (let ((gptel-org-branching-context nil))
-    (gptel-send)))
+  ;; Sends the region/context that gptel normally collects with
+  ;; `gptel-org-branching-context' disabled.  In that mode gptel-org does *not*
+  ;; restrict context to the enclosing outline; it takes the whole buffer content
+  ;; up to point (i.e. everything visible in the buffer before the cursor).
+  (defun my/gptel-send-no-context ()
+      "Send request to gptel using the whole buffer up to point as context."
+      (interactive)
+      (require 'gptel-org)
+      ;; nil => ignore the outline structure: use all buffer text before point.
+      (let ((gptel-org-branching-context nil))
+        (gptel-send)))
 
-(defun my/gptel-send-with-context ()
-  (interactive)
-  (require 'gptel-org)
-  (let ((gptel-org-branching-context t))
-    (gptel-send)))
+  ;; Sends only the enclosing Org outline branch as context: the current heading
+  ;; plus its ancestor headings (walking up the parent chain to point), rather than
+  ;; the entire buffer before point.  This is what gptel-org calls "branching
+  ;; context".
+  (defun my/gptel-send-with-context ()
+      "Send request to gptel using only the current Org outline branch as context."
+      (interactive)
+      (require 'gptel-org)
+      ;; t => restrict context to the current heading's branch/ancestors.
+      (let ((gptel-org-branching-context t))
+        (gptel-send)))
 
-
-  (global-set-key "\C-xg" #'my/gptel-send-no-context)
-  (global-set-key "\C-xG" #'my/gptel-send-with-context)
+  (global-set-key "\C-xG" #'my/gptel-send-no-context)   ; whole buffer before point
+  (global-set-key "\C-xg" #'my/gptel-send-with-context) ; current outline branch only
+    
 #+end_src
   
 *** Modifying gptel responses, ignore reasoning
