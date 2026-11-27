@@ -723,9 +723,13 @@ Pick up what's there:
     (defun my-agenda-files ()
       "Return agenda files; include diary-secret.org only if it exists."
       (let ((files '("~/Org/private/agenda-files/diary-private.org"))
-    	(secret "~/Org/secret/agenda-files/diary-secret.org"))
+    	(secret "~/Org/secret/agenda-files/diary-secret.org")
+    	(schedule "~/Org/schedule.org")
+    	)
         (when (file-exists-p secret)
           (push secret files))
+        (when (file-exists-p schedule)
+          (push schedule files))
         files))
 
     (add-to-list 'org-agenda-custom-commands
