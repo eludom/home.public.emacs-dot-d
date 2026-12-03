@@ -411,23 +411,19 @@ Aliases, mostly borrowed from Xah Lee
 ** Line Wrap
 
 #+begin_src elisp
-  (remove-hook 'text-mode-hook #'turn-on-auto-fill)
+    ;; (remove-hook 'text-mode-hook #'turn-on-auto-fill)
 
-  (use-package visual-fill-column
-      :ensure t
-      )
-  ;; (require 'visual-fill-column)
+  ;;  visual-fill-column was giving me problems
+  ;;  the margins were being randomly set with the result
+  ;;  that I got narrow windows
+  ;;
+  ;; (use-package visual-fill-column
+  ;;   :ensure t
+  ;;   :disabled t)
+  ;; (remove-hook 'text-mode-hook #'visual-fill-column-mode)  
 
-  ;; Add visual-line-mode and visual-fill-column-mode to text-mode-hook
-  (add-hook 'text-mode-hook (lambda ()
-                              (visual-line-mode 1)
-                              (visual-fill-column-mode 1)
-                              ;; (visual-fill-column-toggle-center-text)
-  			    )
-                              )
-
-  ;; Set the desired wrap width
-  (setq-default visual-fill-column-width 80) ;; because 80 character terminals were a thing?
+  (add-hook 'text-mode-hook #'visual-line-mode)
+  (setq-default fill-column 80)
 #+end_src
 ** Window control
 From JTR: https://taonaw.com/2026/08/09/emacs-config-gems-part.html
