@@ -695,15 +695,20 @@ I will have at least one set of agenda files,
 
 ~/Org/secret/agenda-files/
 ~/Org/private/agenda-files/
+~/Org/private/agenda-files/cals/
 ~/Org/public/agenda-files/
 
 Pick up what's there:
 
-#+begin_src emacs-lisp
-  (let ((dirs (file-expand-wildcards "~/Org/*/agenda-files")))
-    (unless dirs (warn "No agenda dirs found under ~/Org"))
-    (setq org-agenda-files dirs))
- #+end_src
+# For now 2026-12-03 I'm auto-generateing ~/Org/agenda-files.org with a script
+# I may return to this elisp-based approach.  I have not settled on where things
+# live in a multi-system environment (sshfs mounts or git repos)
+
+##+begin_src emacs-lisp
+#  (let ((dirs (file-expand-wildcards "~/Org/*/agenda-files")))
+#    (unless dirs (warn "No agenda dirs found under ~/Org"))
+#    (setq org-agenda-files dirs))
+# #+end_src
 
   #+begin_src emacs-lisp
 
